@@ -1,0 +1,195 @@
+[root@alarm alarm]# uname -a
+Linux alarm 5.15.0-suns #11 SMP Sat Aug 9 18:24:54 CST 2025 armv7l GNU/Linux
+[root@alarm alarm]# lshw    
+alarm                       
+    description: ARMv7 Processor rev 5 (v7l)
+    product: H3 Linux STB
+    serial: 02c000815cae54c8
+    width: 32 bits
+    capabilities: smp
+  *-core
+       description: Motherboard
+       physical id: 0
+     *-cpu:0
+          description: CPU
+          product: cpu
+          physical id: 0
+          bus info: cpu@0
+          capabilities: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm
+     *-cpu:1
+          description: CPU
+          product: cpu
+          physical id: 1
+          bus info: cpu@1
+          capabilities: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm
+     *-cpu:2
+          description: CPU
+          product: cpu
+          physical id: 2
+          bus info: cpu@2
+          capabilities: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm
+     *-cpu:3
+          description: CPU
+          product: cpu
+          physical id: 3
+          bus info: cpu@3
+          capabilities: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm
+     *-memory
+          description: System memory
+          physical id: 4
+          size: 1001MiB
+  *-usbhost:0
+       product: EHCI Host Controller
+       vendor: Linux 5.15.0-suns ehci_hcd
+       physical id: 1
+       bus info: usb@1
+       logical name: usb1
+       version: 5.15
+       capabilities: usb-2.00
+       configuration: driver=hub slots=1 speed=480Mbit/s
+  *-usbhost:1
+       product: EHCI Host Controller
+       vendor: Linux 5.15.0-suns ehci_hcd
+       physical id: 2
+       bus info: usb@2
+       logical name: usb2
+       version: 5.15
+       capabilities: usb-2.00
+       configuration: driver=hub slots=1 speed=480Mbit/s
+  *-usbhost:2
+       product: EHCI Host Controller
+       vendor: Linux 5.15.0-suns ehci_hcd
+       physical id: 3
+       bus info: usb@3
+       logical name: usb3
+       version: 5.15
+       capabilities: usb-2.00
+       configuration: driver=hub slots=1 speed=480Mbit/s
+  *-usbhost:3
+       product: EHCI Host Controller
+       vendor: Linux 5.15.0-suns ehci_hcd
+       physical id: 4
+       bus info: usb@4
+       logical name: usb4
+       version: 5.15
+       capabilities: usb-2.00
+       configuration: driver=hub slots=1 speed=480Mbit/s
+  *-usbhost:4
+       product: Generic Platform OHCI controller
+       vendor: Linux 5.15.0-suns ohci_hcd
+       physical id: 5
+       bus info: usb@5
+       logical name: usb5
+       version: 5.15
+       capabilities: usb-1.10
+       configuration: driver=hub slots=1 speed=12Mbit/s
+  *-usbhost:5
+       product: Generic Platform OHCI controller
+       vendor: Linux 5.15.0-suns ohci_hcd
+       physical id: 6
+       bus info: usb@6
+       logical name: usb6
+       version: 5.15
+       capabilities: usb-1.10
+       configuration: driver=hub slots=1 speed=12Mbit/s
+  *-usbhost:6
+       product: Generic Platform OHCI controller
+       vendor: Linux 5.15.0-suns ohci_hcd
+       physical id: 7
+       bus info: usb@7
+       logical name: usb7
+       version: 5.15
+       capabilities: usb-1.10
+       configuration: driver=hub slots=1 speed=12Mbit/s
+  *-usbhost:7
+       product: Generic Platform OHCI controller
+       vendor: Linux 5.15.0-suns ohci_hcd
+       physical id: 8
+       bus info: usb@8
+       logical name: usb8
+       version: 5.15
+       capabilities: usb-1.10
+       configuration: driver=hub slots=1 speed=12Mbit/s
+  *-mmc0
+       description: MMC Host
+       physical id: 9
+       logical name: mmc0
+  *-mmc1
+       description: MMC Host
+       physical id: a
+       logical name: mmc1
+     *-device
+          description: SDIO Device
+          physical id: 1
+          bus info: mmc@1:0001:1
+          logical name: mmc1:0001:1
+          serial: 0
+          capabilities: sdio
+  *-mmc2
+       description: MMC Host
+       physical id: b
+       logical name: mmc2
+     *-device
+          description: SD/MMC Device
+          product: 4FTE4R
+          vendor: Unknown (21)
+          physical id: 1
+          logical name: /dev/mmcblk2
+          date: 10/2020
+          serial: 2746868261
+          size: 3909091328
+          capabilities: mmc partitioned partitioned:dos
+          configuration: logicalsectorsize=512 sectorsize=512
+        *-volume:0
+             description: EXT4 volume
+             vendor: Linux
+             physical id: 1
+             logical name: /dev/mmcblk2p1
+             logical name: /boot
+             version: 1.0
+             serial: 57f8f4bc-abf4-655f-bf67-946fc0f9f25b
+             size: 960MiB
+             capacity: 960MiB
+             capabilities: primary journaled extended_attributes large_files recover extents ext4 ext2 initialized
+             configuration: filesystem=ext4 lastmountpoint=/boot modified=2025-08-09 11:57:04 mount.fstype=ext4 mount.options=rw,relatime,commit=120 mounted=2025-08-09 11:57:04 state=mounted
+        *-volume:1
+             description: EXT4 volume
+             vendor: Linux
+             physical id: 2
+             logical name: /dev/mmcblk2p2
+             version: 1.0
+             serial: 60d9e43a-5270-40f8-af36-618912b4698a
+             size: 2704MiB
+             capacity: 2704MiB
+             capabilities: primary journaled extended_attributes large_files huge_files dir_nlink recover 64bit extents ext4 ext2 initialized
+             configuration: created=2020-12-18 00:12:41 filesystem=ext4 lastmountpoint=/ modified=2025-08-09 11:56:46 mounted=2025-08-09 11:56:46 state=clean
+  *-sound
+       description: Codec
+       physical id: c
+       logical name: card0
+       logical name: /dev/snd/controlC0
+       logical name: /dev/snd/pcmC0D0c
+       logical name: /dev/snd/pcmC0D0p
+  *-input
+       product: sunxi-ir
+       physical id: d
+       logical name: input0
+       logical name: /dev/input/event0
+       capabilities: platform
+  *-network:0
+       description: Ethernet interface
+       physical id: e
+       logical name: end0
+       serial: 02:81:5c:ae:54:c8
+       size: 100Mbit/s
+       capacity: 100Mbit/s
+       capabilities: ethernet physical tp mii 10bt 10bt-fd 100bt 100bt-fd autonegotiation
+       configuration: autonegotiation=on broadcast=yes driver=st_mac100 driverversion=Jan_2016 duplex=full ip=192.168.1.5 link=yes multicast=yes port=MII speed=100Mbit/s
+  *-network:1
+       description: Wireless interface
+       physical id: f
+       bus info: mmc@1:0001:1
+       logical name: wlan0
+       serial: a0:9f:10:6b:67:ce
+       capabilities: ethernet physical wireless
+       configuration: broadcast=yes driver=rtl8723bs driverversion=5.15.0-suns ip=192.168.1.4 multicast=yes wireless=IEEE 802.11
