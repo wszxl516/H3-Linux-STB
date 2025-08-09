@@ -28,82 +28,70 @@
 		};
 	};
 
-	sound@1 {
-		compatible = "simple-audio-card";
-		simple-audio-card,format = "i2s";
-		simple-audio-card,name = "allwinner-hdmi";
-		simple-audio-card,mclk-fs = <0x100>;
-
-		simple-audio-card,codec {
-			sound-dai = <0x04>;
-		};
-
-		simple-audio-card,cpu {
-			sound-dai = <0x05>;
-			dai-tdm-slot-num = <0x02>;
-			dai-tdm-slot-width = <0x20>;
-		};
-	};
-
-	sound@2 {
-		compatible = "simple-audio-card";
-		simple-audio-card,name = "allwinner-spdif";
-
-		simple-audio-card,codec {
-			sound-dai = <0x06>;
-		};
-
-		simple-audio-card,cpu {
-			sound-dai = <0x07>;
-		};
-	};
-
-	spdif-out {
-		#sound-dai-cells = <0x00>;
-		compatible = "linux,spdif-dit";
-		phandle = <0x06>;
-	};
-
 	clocks {
 		#address-cells = <0x01>;
 		#size-cells = <0x01>;
 		ranges;
 
-		osc24M_clk {
+		osc24M-clk {
 			#clock-cells = <0x00>;
 			compatible = "fixed-clock";
 			clock-frequency = <0x16e3600>;
 			clock-accuracy = <0xc350>;
 			clock-output-names = "osc24M";
-			phandle = <0x12>;
+			phandle = <0x1c>;
 		};
 
-		osc32k_clk {
+		osc32k-clk {
 			#clock-cells = <0x00>;
 			compatible = "fixed-clock";
 			clock-frequency = <0x8000>;
 			clock-accuracy = <0xc350>;
 			clock-output-names = "ext_osc32k";
-			phandle = <0x25>;
+			phandle = <0x31>;
+		};
+	};
+
+	sound_hdmi {
+		compatible = "allwinner,sun9i-a80-hdmi-audio", "allwinner,sun8i-h3-hdmi-audio";
+		status = "okay";
+		phandle = <0x4a>;
+
+		codec {
+			sound-dai = <0x04>;
+		};
+
+		cpu {
+			sound-dai = <0x05>;
 		};
 	};
 
 	display-engine {
 		compatible = "allwinner,sun8i-h3-display-engine";
-		allwinner,pipelines = <0x08>;
+		allwinner,pipelines = <0x06 0x07>;
 		status = "okay";
+		phandle = <0x4b>;
+	};
+
+	scpi {
+		compatible = "arm,scpi";
+		mboxes = <0x08 0x02 0x08 0x03>;
+		mbox-names = "tx", "rx";
+		shmem = <0x09>;
+		phandle = <0x4c>;
 	};
 
 	soc {
 		compatible = "simple-bus";
 		#address-cells = <0x01>;
 		#size-cells = <0x01>;
+		dma-ranges;
 		ranges;
 
 		clock@1000000 {
-			reg = <0x1000000 0x100000>;
-			clocks = <0x03 0x65 0x03 0x30>;
-			clock-names = "mod", "bus";
+			reg = <0x1000000 0x10000>;
+			clocks = <0x03 0x30 0x03 0x65>;
+			clock-names = "bus", "mod";
 			resets = <0x03 0x22>;
 			#clock-cells = <0x01>;
 			#reset-cells = <0x01>;
@@ -117,18 +105,61 @@
 			clocks = <0x02 0x00 0x02 0x06>;
 			clock-names = "bus", "mod";
 			resets = <0x02 0x00>;
-			phandle = <0x08>;
+			phandle = <0x06>;
 
 			ports {
 				#address-cells = <0x01>;
 				#size-cells = <0x00>;
 
 				port@1 {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
 					reg = <0x01>;
+					phandle = <0x4d>;
 
-					endpoint {
-						remote-endpoint = <0x09>;
-						phandle = <0x0a>;
+					endpoint@0 {
+						reg = <0x00>;
+						remote-endpoint = <0x0a>;
+						phandle = <0x0e>;
+					};
+
+					endpoint@1 {
+						reg = <0x01>;
+						remote-endpoint = <0x0b>;
+						phandle = <0x11>;
+					};
+				};
+			};
+		};
+
+		mixer@1200000 {
+			compatible = "allwinner,sun8i-h3-de2-mixer-1";
+			reg = <0x1200000 0x100000>;
+			clocks = <0x02 0x01 0x02 0x07>;
+			clock-names = "bus", "mod";
+			resets = <0x02 0x02>;
+			phandle = <0x07>;
+
+			ports {
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+
+				port@1 {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					reg = <0x01>;
+					phandle = <0x4e>;
+
+					endpoint@0 {
+						reg = <0x00>;
+						remote-endpoint = <0x0c>;
+						phandle = <0x0f>;
+					};
+
+					endpoint@1 {
+						reg = <0x01>;
+						remote-endpoint = <0x0d>;
+						phandle = <0x12>;
 					};
 				};
 			};
@@ -141,7 +172,7 @@
 			clocks = <0x03 0x15>;
 			resets = <0x03 0x06>;
 			#dma-cells = <0x01>;
-			phandle = <0x17>;
+			phandle = <0x22>;
 		};
 
 		lcd-controller@1c0c000 {
@@ -152,17 +183,28 @@
 			clock-names = "ahb", "tcon-ch1";
 			resets = <0x03 0x1b>;
 			reset-names = "lcd";
+			phandle = <0x4f>;
 
 			ports {
 				#address-cells = <0x01>;
 				#size-cells = <0x00>;
 
 				port@0 {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
 					reg = <0x00>;
+					phandle = <0x50>;
 
-					endpoint {
-						remote-endpoint = <0x0a>;
-						phandle = <0x09>;
+					endpoint@0 {
+						reg = <0x00>;
+						remote-endpoint = <0x0e>;
+						phandle = <0x0a>;
+					};
+
+					endpoint@1 {
+						reg = <0x01>;
+						remote-endpoint = <0x0f>;
+						phandle = <0x0c>;
 					};
 				};
 
@@ -170,11 +212,60 @@
 					#address-cells = <0x01>;
 					#size-cells = <0x00>;
 					reg = <0x01>;
+					phandle = <0x51>;
 
 					endpoint@1 {
 						reg = <0x01>;
-						remote-endpoint = <0x0b>;
-						phandle = <0x23>;
+						remote-endpoint = <0x10>;
+						phandle = <0x2f>;
+					};
+				};
+			};
+		};
+
+		lcd-controller@1c0d000 {
+			compatible = "allwinner,sun8i-h3-tcon-tv", "allwinner,sun8i-a83t-tcon-tv";
+			reg = <0x1c0d000 0x1000>;
+			interrupts = <0x00 0x57 0x04>;
+			clocks = <0x03 0x2b 0x03 0x67>;
+			clock-names = "ahb", "tcon-ch1";
+			resets = <0x03 0x1c>;
+			reset-names = "lcd";
+			phandle = <0x52>;
+
+			ports {
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+
+				port@0 {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					reg = <0x00>;
+					phandle = <0x53>;
+
+					endpoint@0 {
+						reg = <0x00>;
+						remote-endpoint = <0x11>;
+						phandle = <0x0b>;
+					};
+
+					endpoint@1 {
+						reg = <0x01>;
+						remote-endpoint = <0x12>;
+						phandle = <0x0d>;
+					};
+				};
+
+				port@1 {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					reg = <0x01>;
+					phandle = <0x54>;
+
+					endpoint@1 {
+						reg = <0x01>;
+						remote-endpoint = <0x13>;
+						phandle = <0x3b>;
 					};
 				};
 			};
@@ -183,26 +274,26 @@
 		mmc@1c0f000 {
 			reg = <0x1c0f000 0x1000>;
 			pinctrl-names = "default";
-			pinctrl-0 = <0x0c>;
+			pinctrl-0 = <0x14>;
 			resets = <0x03 0x07>;
 			reset-names = "ahb";
 			interrupts = <0x00 0x3c 0x04>;
+			bus-width = <0x04>;
 			status = "okay";
 			#address-cells = <0x01>;
 			#size-cells = <0x00>;
 			compatible = "allwinner,sun7i-a20-mmc";
 			clocks = <0x03 0x16 0x03 0x47 0x03 0x49 0x03 0x48>;
 			clock-names = "ahb", "mmc", "output", "sample";
-			vmmc-supply = <0x0d>;
-			bus-width = <0x04>;
-			cd-gpios = <0x0e 0x05 0x06 0x01>;
-			cd-internal-pullup;
+			vmmc-supply = <0x15>;
+			cd-gpios = <0x16 0x05 0x06 0x01>;
+			phandle = <0x55>;
 		};
 
 		mmc@1c10000 {
 			reg = <0x1c10000 0x1000>;
 			pinctrl-names = "default";
-			pinctrl-0 = <0x0f>;
+			pinctrl-0 = <0x17>;
 			resets = <0x03 0x08>;
 			reset-names = "ahb";
 			interrupts = <0x00 0x3d 0x04>;
@@ -212,21 +303,15 @@
 			compatible = "allwinner,sun7i-a20-mmc";
 			clocks = <0x03 0x17 0x03 0x4a 0x03 0x4c 0x03 0x4b>;
 			clock-names = "ahb", "mmc", "output", "sample";
-			vmmc-supply = <0x0d>;
+			vmmc-supply = <0x15>;
+			mmc-pwrseq = <0x18>;
 			bus-width = <0x04>;
 			non-removable;
-			no-sd;
-			no-mmc;
+			phandle = <0x56>;
 
 			wifi@1 {
-				compatible = "realtek,rtl8723bs";
 				reg = <0x01>;
-				interrupt-parent = <0x0e>;
-				interrupts = <0x06 0x06 0x04>;
-				interrupt-names = "host-wake";
-				#address-cells = <0x01>;
-				#size-cells = <0x00>;
-				status = "okay";
+				phandle = <0x57>;
 			};
 		};
 
@@ -242,11 +327,35 @@
 			clocks = <0x03 0x18 0x03 0x4d 0x03 0x4f 0x03 0x4e>;
 			clock-names = "ahb", "mmc", "output", "sample";
 			pinctrl-names = "default";
-			pinctrl-0 = <0x10>;
-			vmmc-supply = <0x0d>;
-			vqmmc-supply = <0x0d>;
+			pinctrl-0 = <0x19>;
+			vmmc-supply = <0x15>;
 			bus-width = <0x08>;
 			non-removable;
+			cap-mmc-hw-reset;
+			phandle = <0x58>;
+		};
+
+		eeprom@1c14000 {
+			reg = <0x1c14000 0x400>;
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+			compatible = "allwinner,sun8i-h3-sid";
+			phandle = <0x59>;
+
+			thermal-sensor-calibration@34 {
+				reg = <0x34 0x04>;
+				phandle = <0x3a>;
+			};
+		};
+
+		mailbox@1c17000 {
+			compatible = "allwinner,sun8i-h3-msgbox", "allwinner,sun6i-a31-msgbox";
+			reg = <0x1c17000 0x1000>;
+			clocks = <0x03 0x32>;
+			resets = <0x03 0x24>;
+			interrupts = <0x00 0x31 0x04>;
+			#mbox-cells = <0x01>;
+			phandle = <0x08>;
 		};
 
 		usb@1c19000 {
@@ -256,11 +365,12 @@
 			resets = <0x03 0x11>;
 			interrupts = <0x00 0x47 0x04>;
 			interrupt-names = "mc";
-			phys = <0x11 0x00>;
+			phys = <0x1a 0x00>;
 			phy-names = "usb";
-			extcon = <0x11 0x00>;
+			extcon = <0x1a 0x00>;
+			dr_mode = "otg";
 			status = "okay";
-			dr_mode = "peripheral";
+			phandle = <0x5a>;
 		};
 
 		phy@1c19400 {
@@ -273,7 +383,9 @@
 			reset-names = "usb0_reset", "usb1_reset", "usb2_reset", "usb3_reset";
 			status = "okay";
 			#phy-cells = <0x01>;
-			phandle = <0x11>;
+			usb0_id_det-gpios = <0x16 0x06 0x0c 0x00>;
+			usb0_vbus-supply = <0x1b>;
+			phandle = <0x1a>;
 		};
 
 		usb@1c1a000 {
@@ -282,7 +394,10 @@
 			interrupts = <0x00 0x48 0x04>;
 			clocks = <0x03 0x21 0x03 0x25>;
 			resets = <0x03 0x12 0x03 0x16>;
-			status = "disabled";
+			phys = <0x1a 0x00>;
+			phy-names = "usb";
+			status = "okay";
+			phandle = <0x5b>;
 		};
 
 		usb@1c1a400 {
@@ -291,7 +406,10 @@
 			interrupts = <0x00 0x49 0x04>;
 			clocks = <0x03 0x21 0x03 0x25 0x03 0x5c>;
 			resets = <0x03 0x12 0x03 0x16>;
-			status = "disabled";
+			phys = <0x1a 0x00>;
+			phy-names = "usb";
+			status = "okay";
+			phandle = <0x5c>;
 		};
 
 		usb@1c1b000 {
@@ -300,9 +418,10 @@
 			interrupts = <0x00 0x4a 0x04>;
 			clocks = <0x03 0x22 0x03 0x26>;
 			resets = <0x03 0x13 0x03 0x17>;
-			phys = <0x11 0x01>;
+			phys = <0x1a 0x01>;
 			phy-names = "usb";
 			status = "okay";
+			phandle = <0x5d>;
 		};
 
 		usb@1c1b400 {
@@ -311,9 +430,10 @@
 			interrupts = <0x00 0x4b 0x04>;
 			clocks = <0x03 0x22 0x03 0x26 0x03 0x5d>;
 			resets = <0x03 0x13 0x03 0x17>;
-			phys = <0x11 0x01>;
+			phys = <0x1a 0x01>;
 			phy-names = "usb";
 			status = "okay";
+			phandle = <0x5e>;
 		};
 
 		usb@1c1c000 {
@@ -322,9 +442,10 @@
 			interrupts = <0x00 0x4c 0x04>;
 			clocks = <0x03 0x23 0x03 0x27>;
 			resets = <0x03 0x14 0x03 0x18>;
-			phys = <0x11 0x02>;
+			phys = <0x1a 0x02>;
 			phy-names = "usb";
-			status = "disabled";
+			status = "okay";
+			phandle = <0x5f>;
 		};
 
 		usb@1c1c400 {
@@ -333,9 +454,10 @@
 			interrupts = <0x00 0x4d 0x04>;
 			clocks = <0x03 0x23 0x03 0x27 0x03 0x5e>;
 			resets = <0x03 0x14 0x03 0x18>;
-			phys = <0x11 0x02>;
+			phys = <0x1a 0x02>;
 			phy-names = "usb";
-			status = "disabled";
+			status = "okay";
+			phandle = <0x60>;
 		};
 
 		usb@1c1d000 {
@@ -344,9 +466,10 @@
 			interrupts = <0x00 0x4e 0x04>;
 			clocks = <0x03 0x24 0x03 0x28>;
 			resets = <0x03 0x15 0x03 0x19>;
-			phys = <0x11 0x03>;
+			phys = <0x1a 0x03>;
 			phy-names = "usb";
-			status = "disabled";
+			status = "okay";
+			phandle = <0x61>;
 		};
 
 		usb@1c1d400 {
@@ -355,14 +478,15 @@
 			interrupts = <0x00 0x4f 0x04>;
 			clocks = <0x03 0x24 0x03 0x28 0x03 0x5f>;
 			resets = <0x03 0x15 0x03 0x19>;
-			phys = <0x11 0x03>;
+			phys = <0x1a 0x03>;
 			phy-names = "usb";
-			status = "disabled";
+			status = "okay";
+			phandle = <0x62>;
 		};
 
 		clock@1c20000 {
 			reg = <0x1c20000 0x400>;
-			clocks = <0x12 0x13 0x00>;
+			clocks = <0x1c 0x1d 0x00>;
 			clock-names = "hosc", "losc";
 			#clock-cells = <0x01>;
 			#reset-cells = <0x01>;
@@ -372,147 +496,155 @@
 
 		pinctrl@1c20800 {
 			reg = <0x1c20800 0x400>;
+			interrupt-parent = <0x1e>;
 			interrupts = <0x00 0x0b 0x04 0x00 0x11 0x04>;
-			clocks = <0x03 0x36 0x12 0x13 0x00>;
+			clocks = <0x03 0x36 0x1c 0x1d 0x00>;
 			clock-names = "apb", "hosc", "losc";
 			gpio-controller;
 			#gpio-cells = <0x03>;
 			interrupt-controller;
 			#interrupt-cells = <0x03>;
 			compatible = "allwinner,sun8i-h3-pinctrl";
-			phandle = <0x0e>;
+			phandle = <0x16>;
 
-			csi {
+			csi-pins {
 				pins = "PE0", "PE2", "PE3", "PE4", "PE5", "PE6", "PE7", "PE8", "PE9", "PE10", "PE11";
 				function = "csi";
-				phandle = <0x20>;
+				phandle = <0x2d>;
 			};
 
-			emac0 {
+			emac-rgmii-pins {
 				pins = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD7", "PD8", "PD9", "PD10", "PD12", "PD13", "PD15", "PD16", "PD17";
 				function = "emac";
 				drive-strength = <0x28>;
+				phandle = <0x63>;
 			};
 
-			i2c0 {
+			i2c0-pins {
 				pins = "PA11", "PA12";
 				function = "i2c0";
-				phandle = <0x1d>;
+				phandle = <0x2a>;
 			};
 
-			i2c1 {
+			i2c1-pins {
 				pins = "PA18", "PA19";
 				function = "i2c1";
-				phandle = <0x1e>;
+				phandle = <0x2b>;
 			};
 
-			i2c2 {
+			i2c2-pins {
 				pins = "PE12", "PE13";
 				function = "i2c2";
-				phandle = <0x1f>;
+				phandle = <0x2c>;
 			};
 
-			mmc0 {
+			i2s0-pins {
+				pins = "PA18", "PA19", "PA20", "PA21";
+				function = "i2s0";
+				phandle = <0x64>;
+			};
+
+			i2s1-pins {
+				pins = "PG10", "PG11", "PG12", "PG13";
+				function = "i2s1";
+				phandle = <0x65>;
+			};
+
+			mmc0-pins {
 				pins = "PF0", "PF1", "PF2", "PF3", "PF4", "PF5";
 				function = "mmc0";
 				drive-strength = <0x1e>;
 				bias-pull-up;
-				phandle = <0x0c>;
+				phandle = <0x14>;
 			};
 
-			mmc1 {
+			mmc1-pins {
 				pins = "PG0", "PG1", "PG2", "PG3", "PG4", "PG5";
 				function = "mmc1";
 				drive-strength = <0x1e>;
 				bias-pull-up;
-				phandle = <0x0f>;
+				phandle = <0x17>;
 			};
 
-			mmc2_8bit {
+			mmc2-8bit-pins {
 				pins = "PC5", "PC6", "PC8", "PC9", "PC10", "PC11", "PC12", "PC13", "PC14", "PC15", "PC16";
 				function = "mmc2";
-				drive-strength = <0x1e>;
+				drive-strength = <0x28>;
 				bias-pull-up;
-				phandle = <0x10>;
-			};
-
-			spdif {
-				pins = "PA17";
-				function = "spdif";
-			};
-
-			spi0 {
-				pins = "PC0", "PC1", "PC2", "PC3";
-				function = "spi0";
-				phandle = <0x18>;
-			};
-
-			spi1 {
-				pins = "PA15", "PA16", "PA14", "PA13";
-				function = "spi1";
 				phandle = <0x19>;
 			};
 
-			uart0 {
+			spdif-tx-pin {
+				pins = "PA17";
+				function = "spdif";
+				phandle = <0x66>;
+			};
+
+			spi0-pins {
+				pins = "PC0", "PC1", "PC2", "PC3";
+				function = "spi0";
+				phandle = <0x23>;
+			};
+
+			spi1-pins {
+				pins = "PA15", "PA16", "PA14", "PA13";
+				function = "spi1";
+				phandle = <0x24>;
+			};
+
+			uart0-pa-pins {
 				pins = "PA4", "PA5";
 				function = "uart0";
-				phandle = <0x1b>;
+				phandle = <0x26>;
 			};
 
-			uart1 {
+			uart1-pins {
 				pins = "PG6", "PG7";
 				function = "uart1";
+				phandle = <0x27>;
 			};
 
-			uart1_rts_cts {
+			uart1-rts-cts-pins {
 				pins = "PG8", "PG9";
 				function = "uart1";
+				phandle = <0x67>;
 			};
 
-			uart1_all {
-				pins = "PG6", "PG7", "PG8", "PG9";
-				function = "uart1";
-				phandle = <0x1c>;
-			};
-
-			uart2 {
+			uart2-pins {
 				pins = "PA0", "PA1";
 				function = "uart2";
+				phandle = <0x28>;
 			};
 
-			uart3 {
+			uart2-rts-cts-pins {
+				pins = "PA2", "PA3";
+				function = "uart2";
+				phandle = <0x68>;
+			};
+
+			uart3-pins {
 				pins = "PA13", "PA14";
 				function = "uart3";
+				phandle = <0x29>;
 			};
 
-			uart3_rts_cts {
+			uart3-rts-cts-pins {
 				pins = "PA15", "PA16";
 				function = "uart3";
-			};
-
-			dvb_p_ts0_pins {
-				pins = "PE0", "PE1", "PE2", "PE3", "PE4", "PE5", "PE6", "PE7", "PE8", "PE9", "PE10", "PE11";
-				function = "ts";
-				phandle = <0x2a>;
-			};
-
-			dvb_s_ts0_pins {
-				pins = "PE0", "PE1", "PE2", "PE3", "PE4";
-				function = "ts";
-				phandle = <0x2b>;
+				phandle = <0x69>;
 			};
 		};
 
 		timer@1c20c00 {
-			compatible = "allwinner,sun4i-a10-timer";
+			compatible = "allwinner,sun8i-a23-timer";
 			reg = <0x1c20c00 0xa0>;
 			interrupts = <0x00 0x12 0x04 0x00 0x13 0x04>;
-			clocks = <0x12>;
+			clocks = <0x1c>;
 		};
 
 		ethernet@1c30000 {
 			compatible = "allwinner,sun8i-h3-emac";
-			syscon = <0x14>;
+			syscon = <0x1f>;
 			reg = <0x1c30000 0x10000>;
 			interrupts = <0x00 0x52 0x04>;
 			interrupt-names = "macirq";
@@ -521,35 +653,37 @@
 			clocks = <0x03 0x1b>;
 			clock-names = "stmmaceth";
 			status = "okay";
-			phy-handle = <0x15>;
+			phy-handle = <0x20>;
 			phy-mode = "mii";
 			allwinner,leds-active-low;
+			phandle = <0x6a>;
 
 			mdio {
 				#address-cells = <0x01>;
 				#size-cells = <0x00>;
 				compatible = "snps,dwmac-mdio";
-				phandle = <0x16>;
+				phandle = <0x21>;
 			};
 
 			mdio-mux {
 				compatible = "allwinner,sun8i-h3-mdio-mux";
 				#address-cells = <0x01>;
 				#size-cells = <0x00>;
-				mdio-parent-bus = <0x16>;
+				mdio-parent-bus = <0x21>;
 
 				mdio@1 {
 					compatible = "allwinner,sun8i-h3-mdio-internal";
 					reg = <0x01>;
 					#address-cells = <0x01>;
 					#size-cells = <0x00>;
+					phandle = <0x6b>;
 
 					ethernet-phy@1 {
 						compatible = "ethernet-phy-ieee802.3-c22";
 						reg = <0x01>;
 						clocks = <0x03 0x43>;
 						resets = <0x03 0x27>;
-						phandle = <0x15>;
+						phandle = <0x20>;
 					};
 				};
 
@@ -557,8 +691,22 @@
 					reg = <0x02>;
 					#address-cells = <0x01>;
 					#size-cells = <0x00>;
+					phandle = <0x6c>;
 				};
 			};
+		};
+
+		dram-controller@1c62000 {
+			reg = <0x1c62000 0x1000 0x1c63000 0x1000>;
+			reg-names = "mbus", "dram";
+			clocks = <0x03 0x71 0x03 0x60 0x03 0x1a>;
+			clock-names = "mbus", "dram", "bus";
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+			dma-ranges = <0x00 0x40000000 0xc0000000>;
+			#interconnect-cells = <0x01>;
+			compatible = "allwinner,sun8i-h3-mbus";
+			phandle = <0x37>;
 		};
 
 		spi@1c68000 {
@@ -567,14 +715,15 @@
 			interrupts = <0x00 0x41 0x04>;
 			clocks = <0x03 0x1e 0x03 0x52>;
 			clock-names = "ahb", "mod";
-			dmas = <0x17 0x17 0x17 0x17>;
+			dmas = <0x22 0x17 0x22 0x17>;
 			dma-names = "rx", "tx";
 			pinctrl-names = "default";
-			pinctrl-0 = <0x18>;
+			pinctrl-0 = <0x23>;
 			resets = <0x03 0x0f>;
 			status = "disabled";
 			#address-cells = <0x01>;
 			#size-cells = <0x00>;
+			phandle = <0x6d>;
 		};
 
 		spi@1c69000 {
@@ -583,20 +732,23 @@
 			interrupts = <0x00 0x42 0x04>;
 			clocks = <0x03 0x1f 0x03 0x53>;
 			clock-names = "ahb", "mod";
-			dmas = <0x17 0x18 0x17 0x18>;
+			dmas = <0x22 0x18 0x22 0x18>;
 			dma-names = "rx", "tx";
 			pinctrl-names = "default";
-			pinctrl-0 = <0x19>;
+			pinctrl-0 = <0x24>;
 			resets = <0x03 0x10>;
-			status = "okay";
+			status = "disabled";
 			#address-cells = <0x01>;
 			#size-cells = <0x00>;
+			phandle = <0x6e>;
 		};
 
 		watchdog@1c20ca0 {
 			compatible = "allwinner,sun6i-a31-wdt";
 			reg = <0x1c20ca0 0x20>;
 			interrupts = <0x00 0x19 0x04>;
+			clocks = <0x1c>;
+			phandle = <0x6f>;
 		};
 
 		spdif@1c21000 {
@@ -607,18 +759,19 @@
 			clocks = <0x03 0x35 0x03 0x57>;
 			resets = <0x03 0x29>;
 			clock-names = "apb", "spdif";
-			dmas = <0x17 0x02>;
+			dmas = <0x22 0x02>;
 			dma-names = "tx";
 			status = "disabled";
-			phandle = <0x07>;
+			phandle = <0x70>;
 		};
 
 		pwm@1c21400 {
 			compatible = "allwinner,sun8i-h3-pwm";
 			reg = <0x1c21400 0x08>;
-			clocks = <0x12>;
+			clocks = <0x1c>;
 			#pwm-cells = <0x03>;
 			status = "disabled";
+			phandle = <0x71>;
 		};
 
 		i2s@1c22000 {
@@ -628,10 +781,11 @@
 			interrupts = <0x00 0x0d 0x04>;
 			clocks = <0x03 0x38 0x03 0x54>;
 			clock-names = "apb", "mod";
-			dmas = <0x17 0x03 0x17 0x03>;
+			dmas = <0x22 0x03 0x22 0x03>;
 			resets = <0x03 0x2b>;
 			dma-names = "rx", "tx";
 			status = "disabled";
+			phandle = <0x72>;
 		};
 
 		i2s@1c22400 {
@@ -641,10 +795,11 @@
 			interrupts = <0x00 0x0e 0x04>;
 			clocks = <0x03 0x39 0x03 0x55>;
 			clock-names = "apb", "mod";
-			dmas = <0x17 0x04 0x17 0x04>;
+			dmas = <0x22 0x04 0x22 0x04>;
 			resets = <0x03 0x2c>;
 			dma-names = "rx", "tx";
 			status = "disabled";
+			phandle = <0x73>;
 		};
 
 		i2s@1c22800 {
@@ -654,10 +809,10 @@
 			interrupts = <0x00 0x0f 0x04>;
 			clocks = <0x03 0x3a 0x03 0x56>;
 			clock-names = "apb", "mod";
-			dmas = <0x17 0x1b>;
+			dmas = <0x22 0x1b>;
 			resets = <0x03 0x2d>;
 			dma-names = "tx";
-			allwinner,playback-channels = <0x08>;
+			status = "okay";
 			phandle = <0x05>;
 		};
 
@@ -669,10 +824,12 @@
 			clocks = <0x03 0x34 0x03 0x6d>;
 			clock-names = "apb", "codec";
 			resets = <0x03 0x28>;
-			dmas = <0x17 0x0f 0x17 0x0f>;
+			dmas = <0x22 0x0f 0x22 0x0f>;
 			dma-names = "rx", "tx";
-			allwinner,codec-analog-controls = <0x1a>;
-			status = "disabled";
+			allwinner,codec-analog-controls = <0x25>;
+			status = "okay";
+			allwinner,audio-routing = "Line Out", "LINEOUT", "MIC1", "Mic", "Mic", "MBIAS";
+			phandle = <0x74>;
 		};
 
 		serial@1c28000 {
@@ -683,11 +840,12 @@
 			reg-io-width = <0x04>;
 			clocks = <0x03 0x3e>;
 			resets = <0x03 0x31>;
-			dmas = <0x17 0x06 0x17 0x06>;
-			dma-names = "rx", "tx";
+			dmas = <0x22 0x06 0x22 0x06>;
+			dma-names = "tx", "rx";
 			status = "okay";
 			pinctrl-names = "default";
-			pinctrl-0 = <0x1b>;
+			pinctrl-0 = <0x26>;
+			phandle = <0x75>;
 		};
 
 		serial@1c28400 {
@@ -698,11 +856,12 @@
 			reg-io-width = <0x04>;
 			clocks = <0x03 0x3f>;
 			resets = <0x03 0x32>;
-			dmas = <0x17 0x07 0x17 0x07>;
-			dma-names = "rx", "tx";
-			status = "okay";
+			dmas = <0x22 0x07 0x22 0x07>;
+			dma-names = "tx", "rx";
+			status = "disabled";
 			pinctrl-names = "default";
-			pinctrl-0 = <0x1c>;
+			pinctrl-0 = <0x27>;
+			phandle = <0x76>;
 		};
 
 		serial@1c28800 {
@@ -713,9 +872,12 @@
 			reg-io-width = <0x04>;
 			clocks = <0x03 0x40>;
 			resets = <0x03 0x33>;
-			dmas = <0x17 0x08 0x17 0x08>;
-			dma-names = "rx", "tx";
+			dmas = <0x22 0x08 0x22 0x08>;
+			dma-names = "tx", "rx";
 			status = "disabled";
+			pinctrl-names = "default";
+			pinctrl-0 = <0x28>;
+			phandle = <0x77>;
 		};
 
 		serial@1c28c00 {
@@ -726,9 +888,12 @@
 			reg-io-width = <0x04>;
 			clocks = <0x03 0x41>;
 			resets = <0x03 0x34>;
-			dmas = <0x17 0x09 0x17 0x09>;
-			dma-names = "rx", "tx";
+			dmas = <0x22 0x09 0x22 0x09>;
+			dma-names = "tx", "rx";
 			status = "disabled";
+			pinctrl-names = "default";
+			pinctrl-0 = <0x29>;
+			phandle = <0x78>;
 		};
 
 		i2c@1c2ac00 {
@@ -738,11 +903,11 @@
 			clocks = <0x03 0x3b>;
 			resets = <0x03 0x2e>;
 			pinctrl-names = "default";
-			pinctrl-0 = <0x1d>;
-			status = "okay";
+			pinctrl-0 = <0x2a>;
+			status = "disabled";
 			#address-cells = <0x01>;
 			#size-cells = <0x00>;
-			clock-frequency = <0x61a80>;
+			phandle = <0x79>;
 		};
 
 		i2c@1c2b000 {
@@ -752,11 +917,11 @@
 			clocks = <0x03 0x3c>;
 			resets = <0x03 0x2f>;
 			pinctrl-names = "default";
-			pinctrl-0 = <0x1e>;
-			status = "okay";
+			pinctrl-0 = <0x2b>;
+			status = "disabled";
 			#address-cells = <0x01>;
 			#size-cells = <0x00>;
-			clock-frequency = <0x61a80>;
+			phandle = <0x7a>;
 		};
 
 		i2c@1c2b400 {
@@ -766,11 +931,11 @@
 			clocks = <0x03 0x3d>;
 			resets = <0x03 0x30>;
 			pinctrl-names = "default";
-			pinctrl-0 = <0x1f>;
-			status = "okay";
+			pinctrl-0 = <0x2c>;
+			status = "disabled";
 			#address-cells = <0x01>;
 			#size-cells = <0x00>;
-			clock-frequency = <0x61a80>;
+			phandle = <0x7b>;
 		};
 
 		interrupt-controller@1c81000 {
@@ -790,8 +955,9 @@
 			clock-names = "bus", "mod", "ram";
 			resets = <0x03 0x1e>;
 			pinctrl-names = "default";
-			pinctrl-0 = <0x20>;
+			pinctrl-0 = <0x2d>;
 			status = "disabled";
+			phandle = <0x7c>;
 		};
 
 		hdmi@1ee0000 {
@@ -800,14 +966,13 @@
 			reg = <0x1ee0000 0x10000>;
 			reg-io-width = <0x01>;
 			interrupts = <0x00 0x58 0x04>;
-			clocks = <0x03 0x2f 0x03 0x70 0x03 0x6f>;
-			clock-names = "iahb", "isfr", "tmds";
+			clocks = <0x03 0x2f 0x03 0x70 0x03 0x6f 0x1d 0x00>;
+			clock-names = "iahb", "isfr", "tmds", "cec";
 			resets = <0x03 0x21>;
 			reset-names = "ctrl";
-			phys = <0x21>;
-			phy-names = "hdmi-phy";
+			phys = <0x2e>;
+			phy-names = "phy";
 			status = "okay";
-			ddc-i2c-bus = <0x22>;
 			phandle = <0x04>;
 
 			ports {
@@ -816,19 +981,21 @@
 
 				port@0 {
 					reg = <0x00>;
+					phandle = <0x7d>;
 
 					endpoint {
-						remote-endpoint = <0x23>;
-						phandle = <0x0b>;
+						remote-endpoint = <0x2f>;
+						phandle = <0x10>;
 					};
 				};
 
 				port@1 {
 					reg = <0x01>;
+					phandle = <0x7e>;
 
 					endpoint {
-						remote-endpoint = <0x24>;
-						phandle = <0x2f>;
+						remote-endpoint = <0x30>;
+						phandle = <0x49>;
 					};
 				};
 			};
@@ -842,90 +1009,158 @@
 			resets = <0x03 0x20>;
 			reset-names = "phy";
 			#phy-cells = <0x00>;
-			phandle = <0x21>;
+			phandle = <0x2e>;
 		};
 
 		rtc@1f00000 {
 			reg = <0x1f00000 0x400>;
+			interrupt-parent = <0x1e>;
 			interrupts = <0x00 0x28 0x04 0x00 0x29 0x04>;
 			clock-output-names = "osc32k", "osc32k-out", "iosc";
-			clocks = <0x25>;
+			clocks = <0x31>;
 			#clock-cells = <0x01>;
 			compatible = "allwinner,sun8i-h3-rtc";
-			phandle = <0x13>;
+			phandle = <0x1d>;
+		};
+
+		interrupt-controller@1f00c00 {
+			compatible = "allwinner,sun8i-h3-r-intc", "allwinner,sun6i-a31-r-intc";
+			interrupt-controller;
+			#interrupt-cells = <0x03>;
+			reg = <0x1f00c00 0x400>;
+			interrupts = <0x00 0x20 0x04>;
+			phandle = <0x1e>;
 		};
 
 		clock@1f01400 {
 			compatible = "allwinner,sun8i-h3-r-ccu";
 			reg = <0x1f01400 0x100>;
-			clocks = <0x12 0x13 0x00 0x13 0x02 0x03 0x09>;
+			clocks = <0x1c 0x1d 0x00 0x1d 0x02 0x03 0x09>;
 			clock-names = "hosc", "losc", "iosc", "pll-periph";
 			#clock-cells = <0x01>;
 			#reset-cells = <0x01>;
-			phandle = <0x26>;
+			phandle = <0x32>;
 		};
 
 		codec-analog@1f015c0 {
 			compatible = "allwinner,sun8i-h3-codec-analog";
 			reg = <0x1f015c0 0x04>;
-			phandle = <0x1a>;
+			phandle = <0x25>;
 		};
 
 		ir@1f02000 {
-			compatible = "allwinner,sun5i-a13-ir";
-			clocks = <0x26 0x04 0x26 0x0b>;
+			compatible = "allwinner,sun6i-a31-ir", "allwinner,sun8i-h3-ir", "allwinner,sun5i-a13-ir";
+			clocks = <0x32 0x04 0x32 0x0b>;
 			clock-names = "apb", "ir";
-			resets = <0x26 0x00>;
+			resets = <0x32 0x00>;
 			interrupts = <0x00 0x25 0x04>;
 			reg = <0x1f02000 0x400>;
 			status = "okay";
 			pinctrl-names = "default";
-			pinctrl-0 = <0x27>;
-			linux,rc-map-name = "rc-cinebox-v1";
+			pinctrl-0 = <0x33>;
+			phandle = <0x7f>;
+			linux,rc-map-name = "rc-cinergy-1400";
 		};
-
 		i2c@1f02400 {
 			compatible = "allwinner,sun6i-a31-i2c";
 			reg = <0x1f02400 0x400>;
 			interrupts = <0x00 0x2c 0x04>;
 			pinctrl-names = "default";
-			pinctrl-0 = <0x28>;
-			clocks = <0x26 0x09>;
-			resets = <0x26 0x05>;
-			status = "disabled";
+			pinctrl-0 = <0x34>;
+			clocks = <0x32 0x09>;
+			resets = <0x32 0x05>;
+			status = "okay";
 			#address-cells = <0x01>;
 			#size-cells = <0x00>;
+			phandle = <0x80>;
+
+			regulator@65 {
+				compatible = "silergy,sy8106a";
+				reg = <0x65>;
+				regulator-name = "vdd-cpux";
+				silergy,fixed-microvolt = <0x124f80>;
+				regulator-min-microvolt = <0xf4240>;
+				regulator-max-microvolt = <0x155cc0>;
+				regulator-ramp-delay = <0xc8>;
+				regulator-boot-on;
+				regulator-always-on;
+				phandle = <0x3d>;
+			};
+		};
+
+		serial@1f02800 {
+			compatible = "snps,dw-apb-uart";
+			reg = <0x1f02800 0x400>;
+			interrupts = <0x00 0x26 0x04>;
+			reg-shift = <0x02>;
+			reg-io-width = <0x04>;
+			clocks = <0x32 0x07>;
+			resets = <0x32 0x03>;
+			pinctrl-names = "default";
+			pinctrl-0 = <0x35>;
+			status = "disabled";
+			phandle = <0x81>;
 		};
 
 		pinctrl@1f02c00 {
 			compatible = "allwinner,sun8i-h3-r-pinctrl";
 			reg = <0x1f02c00 0x400>;
+			interrupt-parent = <0x1e>;
 			interrupts = <0x00 0x2d 0x04>;
-			clocks = <0x26 0x03 0x12 0x13 0x00>;
+			clocks = <0x32 0x03 0x1c 0x1d 0x00>;
 			clock-names = "apb", "hosc", "losc";
 			gpio-controller;
 			#gpio-cells = <0x03>;
 			interrupt-controller;
 			#interrupt-cells = <0x03>;
-			phandle = <0x2e>;
+			phandle = <0x48>;
 
-			ir {
+			r-ir-rx-pin {
 				pins = "PL11";
 				function = "s_cir_rx";
-				phandle = <0x27>;
+				phandle = <0x33>;
 			};
 
-			r-i2c {
+			r-i2c-pins {
 				pins = "PL0", "PL1";
 				function = "s_i2c";
-				phandle = <0x28>;
+				phandle = <0x34>;
 			};
 
-			key_pins {
-				pins = "PL3";
-				function = "gpio_in";
-				phandle = <0x2d>;
+			r-pwm-pin {
+				pins = "PL10";
+				function = "s_pwm";
+				phandle = <0x36>;
 			};
+
+			r-uart-pins {
+				pins = "PL2", "PL3";
+				function = "s_uart";
+				phandle = <0x35>;
+			};
+		};
+
+		pwm@1f03800 {
+			compatible = "allwinner,sun8i-h3-pwm";
+			reg = <0x1f03800 0x08>;
+			pinctrl-names = "default";
+			pinctrl-0 = <0x36>;
+			clocks = <0x1c>;
+			#pwm-cells = <0x03>;
+			status = "disabled";
+			phandle = <0x82>;
+		};
+
+		deinterlace@1400000 {
+			compatible = "allwinner,sun8i-h3-deinterlace";
+			reg = <0x1400000 0x20000>;
+			clocks = <0x03 0x2c 0x03 0x68 0x03 0x63>;
+			clock-names = "bus", "mod", "ram";
+			resets = <0x03 0x1d>;
+			interrupts = <0x00 0x5d 0x04>;
+			interconnects = <0x37 0x09>;
+			interconnect-names = "dma-mem";
+			phandle = <0x83>;
 		};
 
 		system-control@1c00000 {
@@ -934,7 +1169,22 @@
 			#address-cells = <0x01>;
 			#size-cells = <0x01>;
 			ranges;
-			phandle = <0x14>;
+			phandle = <0x1f>;
+
+			sram@40000 {
+				compatible = "mmio-sram";
+				reg = <0x40000 0xc000>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				ranges = <0x00 0x40000 0xc000>;
+				phandle = <0x84>;
+
+				scp-shmem@bc00 {
+					compatible = "arm,scp-shmem";
+					reg = <0xbc00 0x200>;
+					phandle = <0x09>;
+				};
+			};
 
 			sram@1d00000 {
 				compatible = "mmio-sram";
@@ -942,11 +1192,12 @@
 				#address-cells = <0x01>;
 				#size-cells = <0x01>;
 				ranges = <0x00 0x1d00000 0x80000>;
+				phandle = <0x85>;
 
 				sram-section@0 {
 					compatible = "allwinner,sun8i-h3-sram-c1", "allwinner,sun4i-a10-sram-c1";
 					reg = <0x00 0x80000>;
-					phandle = <0x29>;
+					phandle = <0x38>;
 				};
 			};
 		};
@@ -958,7 +1209,17 @@
 			clock-names = "ahb", "mod", "ram";
 			resets = <0x03 0x1a>;
 			interrupts = <0x00 0x3a 0x04>;
-			allwinner,sram = <0x29 0x01>;
+			allwinner,sram = <0x38 0x01>;
+		};
+
+		crypto@1c15000 {
+			compatible = "allwinner,sun8i-h3-crypto";
+			reg = <0x1c15000 0x1000>;
+			interrupts = <0x00 0x5e 0x04>;
+			clocks = <0x03 0x14 0x03 0x51>;
+			clock-names = "bus", "mod";
+			resets = <0x03 0x05>;
+			phandle = <0x86>;
 		};
 
 		gpu@1c40000 {
@@ -969,72 +1230,60 @@
 			clocks = <0x03 0x31 0x03 0x72>;
 			clock-names = "bus", "core";
 			resets = <0x03 0x23>;
-			assigned-clocks = <0x03 0x72>;
-			assigned-clock-rates = <0x16e36000>;
+			operating-points-v2 = <0x39>;
+			phandle = <0x87>;
+			status = "okay"; 
+		};
+		thermal-sensor@1c25000 {
+			compatible = "allwinner,sun8i-h3-ths";
+			reg = <0x1c25000 0x400>;
+			interrupts = <0x00 0x1f 0x04>;
+			resets = <0x03 0x2a>;
+			clocks = <0x03 0x37 0x03 0x45>;
+			clock-names = "bus", "mod";
+			nvmem-cells = <0x3a>;
+			nvmem-cell-names = "calibration";
+			#thermal-sensor-cells = <0x00>;
+			phandle = <0x42>;
 		};
 
-		keyadc@1c21800 {
-			compatible = "allwinner,sun4i-a10-lradc-keys";
-			reg = <0x1c21800 0x100>;
-			interrupts = <0x00 0x1e 0x04>;
+		tv-encoder@1e00000 {
+			compatible = "allwinner,sun8i-h3-tv-encoder";
+			reg = <0x1e00000 0x1000>;
+			clocks = <0x03 0x2e>;
+			resets = <0x03 0x1f>;
 			status = "okay";
+			phandle = <0x88>;
 
-			button-200 {
-				label = "Power";
-				linux,code = <0x74>;
-				channel = <0x00>;
-				voltage = <0x30d40>;
+			port {
+
+				endpoint {
+					remote-endpoint = <0x3b>;
+					phandle = <0x13>;
+				};
 			};
-
-			button-1200 {
-				label = "Channel Up";
-				linux,code = <0x192>;
-				channel = <0x00>;
-				voltage = <0x124f80>;
-			};
-
-			button-1800 {
-				label = "Channel Down";
-				linux,code = <0x193>;
-				channel = <0x00>;
-				voltage = <0x1b7740>;
-			};
-		};
-
-		mp2ts@1c06000 {
-			compatible = "allwinner,mp2ts";
-			reg = <0x1c06000 0x1000>;
-			interrupts = <0x00 0x51 0x04>;
-			clocks = <0x03 0x09 0x03 0x64 0x03 0x1c 0x03 0x50>;
-			clock-names = "pll-periph0", "dram-ts", "ahb", "ts";
-			resets = <0x03 0x0d>;
-			pinctrl-names = "p_ts0", "s_ts0";
-			pinctrl-0 = <0x2a>;
-			pinctrl-1 = <0x2b>;
-			status = "disabled";
-		};
-
-		di@1400000 {
-			compatible = "allwinner,sun8i-h3-di";
-			reg = <0x1400000 0x20000>;
-			interrupts = <0x00 0x5d 0x04>;
-			clocks = <0x03 0x09 0x03 0x0c 0x03 0x63 0x03 0x2c 0x03 0x68>;
-			clock-names = "pll-periph0", "pll-periph1", "dram-di", "ahb", "deinterlace";
-			resets = <0x03 0x1d>;
-			status = "okay";
-		};
-
-		di@1c14000 {
-			compatible = "allwinner,sun8i-h3-sid";
-			reg = <0x1c14000 0x400>;
-			status = "okay";
 		};
 	};
 
-	opp_table0 {
+	aliases {
+		mmc0 = "/soc/mmc@1c0f000";
+		mmc1 = "/soc/mmc@1c10000";
+		mmc2 = "/soc/mmc@1c11000";
+		ethernet0 = "/soc/ethernet@1c30000";
+		serial0 = "/soc/serial@1c28000";
+		ethernet1 = "/soc/mmc@1c10000/wifi@1";
+	};
+
+	opp-table-cpu {
 		compatible = "operating-points-v2";
 		opp-shared;
-		phandle = <0x2c>;
+		phandle = <0x3c>;
+
+		opp-480000000 {
+			opp-hz = <0x00 0x1c9c3800>;
+			opp-microvolt = <0xfde80 0xfde80 0x13d620>;
+			clock-latency-ns = <0x3b9b0>;
+		};
 
 		opp-648000000 {
 			opp-hz = <0x00 0x269fb200>;
@@ -1048,10 +1297,41 @@
 			clock-latency-ns = <0x3b9b0>;
 		};
 
+		opp-960000000 {
+			opp-hz = <0x00 0x39387000>;
+			opp-microvolt = <0x124f80 0x124f80 0x13d620>;
+			clock-latency-ns = <0x3b9b0>;
+		};
+
 		opp-1008000000 {
 			opp-hz = <0x00 0x3c14dc00>;
 			opp-microvolt = <0x124f80 0x124f80 0x13d620>;
 			clock-latency-ns = <0x3b9b0>;
+		};
+
+		opp-1104000000 {
+			opp-hz = <0x00 0x41cdb400>;
+			opp-microvolt = <0x13d620 0x13d620 0x13d620>;
+			clock-latency-ns = <0x3b9b0>;
+		};
+
+		opp-1200000000 {
+			opp-hz = <0x00 0x47868c00>;
+			opp-microvolt = <0x13d620 0x13d620 0x13d620>;
+			clock-latency-ns = <0x3b9b0>;
+		};
+
+		opp-1296000000 {
+			opp-hz = <0x00 0x4d3f6400>;
+			opp-microvolt = <0x13d620 0x13d620 0x13d620>;
+			clock-latency-ns = <0x3b9b0>;
+		};
+
+		opp-1368000000 {
+			opp-hz = <0x00 0x518a0600>;
+			opp-microvolt = <0x155cc0 0x155cc0 0x155cc0>;
+			clock-latency-ns = <0x3b9b0>;
+			status = "disabled";
 		};
 	};
 
@@ -1065,8 +1345,10 @@
 			reg = <0x00>;
 			clocks = <0x03 0x0e>;
 			clock-names = "cpu";
-			operating-points-v2 = <0x2c>;
+			operating-points-v2 = <0x3c>;
 			#cooling-cells = <0x02>;
+			cpu-supply = <0x3d>;
+			phandle = <0x3e>;
 		};
 
 		cpu@1 {
@@ -1075,8 +1357,9 @@
 			reg = <0x01>;
 			clocks = <0x03 0x0e>;
 			clock-names = "cpu";
-			operating-points-v2 = <0x2c>;
+			operating-points-v2 = <0x3c>;
 			#cooling-cells = <0x02>;
+			phandle = <0x3f>;
 		};
 
 		cpu@2 {
@@ -1085,8 +1368,9 @@
 			reg = <0x02>;
 			clocks = <0x03 0x0e>;
 			clock-names = "cpu";
-			operating-points-v2 = <0x2c>;
+			operating-points-v2 = <0x3c>;
 			#cooling-cells = <0x02>;
+			phandle = <0x40>;
 		};
 
 		cpu@3 {
@@ -1095,14 +1379,124 @@
 			reg = <0x03>;
 			clocks = <0x03 0x0e>;
 			clock-names = "cpu";
-			operating-points-v2 = <0x2c>;
+			operating-points-v2 = <0x3c>;
 			#cooling-cells = <0x02>;
+			phandle = <0x41>;
 		};
+	};
+
+	opp-table-gpu {
+		compatible = "operating-points-v2";
+		phandle = <0x39>;
+
+		opp-120000000 {
+			opp-hz = <0x00 0x7270e00>;
+		};
+
+		opp-312000000 {
+			opp-hz = <0x00 0x1298be00>;
+		};
+
+		opp-432000000 {
+			opp-hz = <0x00 0x19bfcc00>;
+		};
+
+		opp-576000000 {
+			opp-hz = <0x00 0x22551000>;
+		};
+	};
+
+	pmu {
+		compatible = "arm,cortex-a7-pmu";
+		interrupts = <0x00 0x78 0x04 0x00 0x79 0x04 0x00 0x7a 0x04 0x00 0x7b 0x04>;
+		interrupt-affinity = <0x3e 0x3f 0x40 0x41>;
 	};
 
 	timer {
 		compatible = "arm,armv7-timer";
 		interrupts = <0x01 0x0d 0xf08 0x01 0x0e 0xf08 0x01 0x0b 0xf08 0x01 0x0a 0xf08>;
+	};
+
+	thermal-zones {
+
+		cpu_thermal {
+			polling-delay-passive = <0xfa>;
+			polling-delay = <0x3e8>;
+			thermal-sensors = <0x42>;
+
+			trips {
+
+				cpu_warm {
+					temperature = <0x124f8>;
+					hysteresis = <0x7d0>;
+					type = "passive";
+					phandle = <0x43>;
+				};
+
+				cpu_hot_pre {
+					temperature = <0x13880>;
+					hysteresis = <0x7d0>;
+					type = "passive";
+					phandle = <0x44>;
+				};
+
+				cpu_hot {
+					temperature = <0x14c08>;
+					hysteresis = <0x7d0>;
+					type = "passive";
+					phandle = <0x45>;
+				};
+
+				cpu_very_hot_pre {
+					temperature = <0x15f90>;
+					hysteresis = <0x7d0>;
+					type = "passive";
+					phandle = <0x46>;
+				};
+
+				cpu_very_hot {
+					temperature = <0x17318>;
+					hysteresis = <0x7d0>;
+					type = "passive";
+					phandle = <0x47>;
+				};
+
+				cpu_crit {
+					temperature = <0x19a28>;
+					hysteresis = <0x7d0>;
+					type = "critical";
+					phandle = <0x89>;
+				};
+			};
+
+			cooling-maps {
+
+				cpu_warm_limit_cpu {
+					trip = <0x43>;
+					cooling-device = <0x3e 0xffffffff 0x02>;
+				};
+
+				cpu_hot_pre_limit_cpu {
+					trip = <0x44>;
+					cooling-device = <0x3e 0x02 0x03>;
+				};
+
+				cpu_hot_limit_cpu {
+					trip = <0x45>;
+					cooling-device = <0x3e 0x03 0x04>;
+				};
+
+				cpu_very_hot_pre_limit_cpu {
+					trip = <0x46>;
+					cooling-device = <0x3e 0x05 0x06>;
+				};
+
+				cpu_very_hot_limit_cpu {
+					trip = <0x47>;
+					cooling-device = <0x3e 0x07 0xffffffff>;
+				};
+			};
+		};
 	};
 
 	ahci-5v {
@@ -1112,8 +1506,9 @@
 		regulator-max-microvolt = <0x4c4b40>;
 		regulator-boot-on;
 		enable-active-high;
-		gpio = <0x0e 0x01 0x08 0x00>;
+		gpio = <0x16 0x01 0x08 0x00>;
 		status = "disabled";
+		phandle = <0x8a>;
 	};
 
 	usb0-vbus {
@@ -1122,8 +1517,9 @@
 		regulator-min-microvolt = <0x4c4b40>;
 		regulator-max-microvolt = <0x4c4b40>;
 		enable-active-high;
-		gpio = <0x0e 0x01 0x09 0x00>;
-		status = "disabled";
+		gpio = <0x48 0x00 0x02 0x00>;
+		status = "okay";
+		phandle = <0x1b>;
 	};
 
 	usb1-vbus {
@@ -1133,8 +1529,9 @@
 		regulator-max-microvolt = <0x4c4b40>;
 		regulator-boot-on;
 		enable-active-high;
-		gpio = <0x0e 0x07 0x06 0x00>;
+		gpio = <0x16 0x07 0x06 0x00>;
 		status = "disabled";
+		phandle = <0x8b>;
 	};
 
 	usb2-vbus {
@@ -1144,8 +1541,9 @@
 		regulator-max-microvolt = <0x4c4b40>;
 		regulator-boot-on;
 		enable-active-high;
-		gpio = <0x0e 0x07 0x03 0x00>;
+		gpio = <0x16 0x07 0x03 0x00>;
 		status = "disabled";
+		phandle = <0x8c>;
 	};
 
 	vcc3v0 {
@@ -1153,6 +1551,7 @@
 		regulator-name = "vcc3v0";
 		regulator-min-microvolt = <0x2dc6c0>;
 		regulator-max-microvolt = <0x2dc6c0>;
+		phandle = <0x8d>;
 	};
 
 	vcc3v3 {
@@ -1160,7 +1559,7 @@
 		regulator-name = "vcc3v3";
 		regulator-min-microvolt = <0x325aa0>;
 		regulator-max-microvolt = <0x325aa0>;
-		phandle = <0x0d>;
+		phandle = <0x15>;
 	};
 
 	vcc5v0 {
@@ -1168,35 +1567,7 @@
 		regulator-name = "vcc5v0";
 		regulator-min-microvolt = <0x4c4b40>;
 		regulator-max-microvolt = <0x4c4b40>;
-	};
-
-	aliases {
-		serial0 = "/soc/serial@1c28000";
-		ethernet0 = "/soc/ethernet@1c30000";
-	};
-
-	r_gpio_keys {
-		compatible = "gpio-keys";
-		input-name = "k1";
-		pinctrl-names = "default";
-		pinctrl-0 = <0x2d>;
-
-		k1 {
-			label = "k1";
-			linux,code = <0x74>;
-			gpios = <0x2e 0x00 0x03 0x01>;
-		};
-	};
-
-	i2c@4 {
-		compatible = "i2c-gpio";
-		gpios = <0x0e 0x03 0x07 0x00 0x0e 0x03 0x06 0x00>;
-		i2c-gpio,delay-us = <0x06>;
-		i2c-gpio,timeout-ms = <0x0a>;
-		status = "okay";
-		#address-cells = <0x01>;
-		#size-cells = <0x00>;
-		phandle = <0x22>;
+		phandle = <0x8e>;
 	};
 
 	connector {
@@ -1206,9 +1577,181 @@
 		port {
 
 			endpoint {
-				remote-endpoint = <0x2f>;
-				phandle = <0x24>;
+				remote-endpoint = <0x49>;
+				phandle = <0x30>;
 			};
 		};
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		ir_led {
+			label = "ir:status";
+			gpios = <0x48 0x00 0x0a 0x00>;
+			default-state = "off";
+		};
+	};
+
+	gpio-keys {
+		compatible = "gpio-keys";
+
+		switch-4 {
+			label = "sw4";
+			linux,code = <0x74>;
+			gpios = <0x48 0x00 0x03 0x01>;
+			wakeup-source;
+		};
+	};
+
+	wifi_pwrseq {
+		compatible = "mmc-pwrseq-simple";
+		reset-gpios = <0x48 0x00 0x07 0x01>;
+		phandle = <0x18>;
+	};
+
+	__symbols__ {
+		osc24M = "/clocks/osc24M-clk";
+		osc32k = "/clocks/osc32k-clk";
+		sound_hdmi = "/sound_hdmi";
+		de = "/display-engine";
+		scpi_protocol = "/scpi";
+		display_clocks = "/soc/clock@1000000";
+		mixer0 = "/soc/mixer@1100000";
+		mixer0_out = "/soc/mixer@1100000/ports/port@1";
+		mixer0_out_tcon0 = "/soc/mixer@1100000/ports/port@1/endpoint@0";
+		mixer0_out_tcon1 = "/soc/mixer@1100000/ports/port@1/endpoint@1";
+		mixer1 = "/soc/mixer@1200000";
+		mixer1_out = "/soc/mixer@1200000/ports/port@1";
+		mixer1_out_tcon0 = "/soc/mixer@1200000/ports/port@1/endpoint@0";
+		mixer1_out_tcon1 = "/soc/mixer@1200000/ports/port@1/endpoint@1";
+		dma = "/soc/dma-controller@1c02000";
+		tcon0 = "/soc/lcd-controller@1c0c000";
+		tcon0_in = "/soc/lcd-controller@1c0c000/ports/port@0";
+		tcon0_in_mixer0 = "/soc/lcd-controller@1c0c000/ports/port@0/endpoint@0";
+		tcon0_in_mixer1 = "/soc/lcd-controller@1c0c000/ports/port@0/endpoint@1";
+		tcon0_out = "/soc/lcd-controller@1c0c000/ports/port@1";
+		tcon0_out_hdmi = "/soc/lcd-controller@1c0c000/ports/port@1/endpoint@1";
+		tcon1 = "/soc/lcd-controller@1c0d000";
+		tcon1_in = "/soc/lcd-controller@1c0d000/ports/port@0";
+		tcon1_in_mixer0 = "/soc/lcd-controller@1c0d000/ports/port@0/endpoint@0";
+		tcon1_in_mixer1 = "/soc/lcd-controller@1c0d000/ports/port@0/endpoint@1";
+		tcon1_out = "/soc/lcd-controller@1c0d000/ports/port@1";
+		tcon1_out_tve = "/soc/lcd-controller@1c0d000/ports/port@1/endpoint@1";
+		mmc0 = "/soc/mmc@1c0f000";
+		mmc1 = "/soc/mmc@1c10000";
+		rtl8189ftv = "/soc/mmc@1c10000/wifi@1";
+		mmc2 = "/soc/mmc@1c11000";
+		sid = "/soc/eeprom@1c14000";
+		ths_calibration = "/soc/eeprom@1c14000/thermal-sensor-calibration@34";
+		msgbox = "/soc/mailbox@1c17000";
+		usb_otg = "/soc/usb@1c19000";
+		usbphy = "/soc/phy@1c19400";
+		ehci0 = "/soc/usb@1c1a000";
+		ohci0 = "/soc/usb@1c1a400";
+		ehci1 = "/soc/usb@1c1b000";
+		ohci1 = "/soc/usb@1c1b400";
+		ehci2 = "/soc/usb@1c1c000";
+		ohci2 = "/soc/usb@1c1c400";
+		ehci3 = "/soc/usb@1c1d000";
+		ohci3 = "/soc/usb@1c1d400";
+		ccu = "/soc/clock@1c20000";
+		pio = "/soc/pinctrl@1c20800";
+		csi_pins = "/soc/pinctrl@1c20800/csi-pins";
+		emac_rgmii_pins = "/soc/pinctrl@1c20800/emac-rgmii-pins";
+		i2c0_pins = "/soc/pinctrl@1c20800/i2c0-pins";
+		i2c1_pins = "/soc/pinctrl@1c20800/i2c1-pins";
+		i2c2_pins = "/soc/pinctrl@1c20800/i2c2-pins";
+		i2s0_pins = "/soc/pinctrl@1c20800/i2s0-pins";
+		i2s1_pins = "/soc/pinctrl@1c20800/i2s1-pins";
+		mmc0_pins = "/soc/pinctrl@1c20800/mmc0-pins";
+		mmc1_pins = "/soc/pinctrl@1c20800/mmc1-pins";
+		mmc2_8bit_pins = "/soc/pinctrl@1c20800/mmc2-8bit-pins";
+		spdif_tx_pin = "/soc/pinctrl@1c20800/spdif-tx-pin";
+		spi0_pins = "/soc/pinctrl@1c20800/spi0-pins";
+		spi1_pins = "/soc/pinctrl@1c20800/spi1-pins";
+		uart0_pa_pins = "/soc/pinctrl@1c20800/uart0-pa-pins";
+		uart1_pins = "/soc/pinctrl@1c20800/uart1-pins";
+		uart1_rts_cts_pins = "/soc/pinctrl@1c20800/uart1-rts-cts-pins";
+		uart2_pins = "/soc/pinctrl@1c20800/uart2-pins";
+		uart2_rts_cts_pins = "/soc/pinctrl@1c20800/uart2-rts-cts-pins";
+		uart3_pins = "/soc/pinctrl@1c20800/uart3-pins";
+		uart3_rts_cts_pins = "/soc/pinctrl@1c20800/uart3-rts-cts-pins";
+		emac = "/soc/ethernet@1c30000";
+		mdio = "/soc/ethernet@1c30000/mdio";
+		internal_mdio = "/soc/ethernet@1c30000/mdio-mux/mdio@1";
+		int_mii_phy = "/soc/ethernet@1c30000/mdio-mux/mdio@1/ethernet-phy@1";
+		external_mdio = "/soc/ethernet@1c30000/mdio-mux/mdio@2";
+		mbus = "/soc/dram-controller@1c62000";
+		spi0 = "/soc/spi@1c68000";
+		spi1 = "/soc/spi@1c69000";
+		wdt0 = "/soc/watchdog@1c20ca0";
+		spdif = "/soc/spdif@1c21000";
+		pwm = "/soc/pwm@1c21400";
+		i2s0 = "/soc/i2s@1c22000";
+		i2s1 = "/soc/i2s@1c22400";
+		i2s2 = "/soc/i2s@1c22800";
+		codec = "/soc/codec@1c22c00";
+		uart0 = "/soc/serial@1c28000";
+		uart1 = "/soc/serial@1c28400";
+		uart2 = "/soc/serial@1c28800";
+		uart3 = "/soc/serial@1c28c00";
+		i2c0 = "/soc/i2c@1c2ac00";
+		i2c1 = "/soc/i2c@1c2b000";
+		i2c2 = "/soc/i2c@1c2b400";
+		gic = "/soc/interrupt-controller@1c81000";
+		csi = "/soc/camera@1cb0000";
+		hdmi = "/soc/hdmi@1ee0000";
+		hdmi_in = "/soc/hdmi@1ee0000/ports/port@0";
+		hdmi_in_tcon0 = "/soc/hdmi@1ee0000/ports/port@0/endpoint";
+		hdmi_out = "/soc/hdmi@1ee0000/ports/port@1";
+		hdmi_out_con = "/soc/hdmi@1ee0000/ports/port@1/endpoint";
+		hdmi_phy = "/soc/hdmi-phy@1ef0000";
+		rtc = "/soc/rtc@1f00000";
+		r_intc = "/soc/interrupt-controller@1f00c00";
+		r_ccu = "/soc/clock@1f01400";
+		codec_analog = "/soc/codec-analog@1f015c0";
+		ir = "/soc/ir@1f02000";
+		r_i2c = "/soc/i2c@1f02400";
+		reg_vdd_cpux = "/soc/i2c@1f02400/regulator@65";
+		r_uart = "/soc/serial@1f02800";
+		r_pio = "/soc/pinctrl@1f02c00";
+		r_ir_rx_pin = "/soc/pinctrl@1f02c00/r-ir-rx-pin";
+		r_i2c_pins = "/soc/pinctrl@1f02c00/r-i2c-pins";
+		r_pwm_pin = "/soc/pinctrl@1f02c00/r-pwm-pin";
+		r_uart_pins = "/soc/pinctrl@1f02c00/r-uart-pins";
+		r_pwm = "/soc/pwm@1f03800";
+		deinterlace = "/soc/deinterlace@1400000";
+		syscon = "/soc/system-control@1c00000";
+		sram_a2 = "/soc/system-control@1c00000/sram@40000";
+		scpi_sram = "/soc/system-control@1c00000/sram@40000/scp-shmem@bc00";
+		sram_c = "/soc/system-control@1c00000/sram@1d00000";
+		ve_sram = "/soc/system-control@1c00000/sram@1d00000/sram-section@0";
+		crypto = "/soc/crypto@1c15000";
+		mali = "/soc/gpu@1c40000";
+		ths = "/soc/thermal-sensor@1c25000";
+		tve = "/soc/tv-encoder@1e00000";
+		tve_in_tcon1 = "/soc/tv-encoder@1e00000/port/endpoint";
+		cpu0_opp_table = "/opp-table-cpu";
+		cpu0 = "/cpus/cpu@0";
+		cpu1 = "/cpus/cpu@1";
+		cpu2 = "/cpus/cpu@2";
+		cpu3 = "/cpus/cpu@3";
+		gpu_opp_table = "/opp-table-gpu";
+		cpu_warm = "/thermal-zones/cpu_thermal/trips/cpu_warm";
+		cpu_hot_pre = "/thermal-zones/cpu_thermal/trips/cpu_hot_pre";
+		cpu_hot = "/thermal-zones/cpu_thermal/trips/cpu_hot";
+		cpu_very_hot_pre = "/thermal-zones/cpu_thermal/trips/cpu_very_hot_pre";
+		cpu_very_hot = "/thermal-zones/cpu_thermal/trips/cpu_very_hot";
+		cpu_crit = "/thermal-zones/cpu_thermal/trips/cpu_crit";
+		reg_ahci_5v = "/ahci-5v";
+		reg_usb0_vbus = "/usb0-vbus";
+		reg_usb1_vbus = "/usb1-vbus";
+		reg_usb2_vbus = "/usb2-vbus";
+		reg_vcc3v0 = "/vcc3v0";
+		reg_vcc3v3 = "/vcc3v3";
+		reg_vcc5v0 = "/vcc5v0";
+		hdmi_con_in = "/connector/port/endpoint";
+		wifi_pwrseq = "/wifi_pwrseq";
 	};
 };

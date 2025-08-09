@@ -1,0 +1,32 @@
+# See https://www.mythtv.org/wiki/DISHNetworkLIRCConfiguration
+# ir-keytable  -p nec -w /etc/rc_keymaps/protocols/h3mbox.toml
+[[protocols]]
+name = 'h3mbox'
+protocol = 'nec'
+[protocols.scancodes]
+0x101 = 'KEY_POWER'
+0x117 = 'KEY_UP'
+0x11a = 'KEY_DOWN'
+0x142 = 'KEY_LEFT'
+0x141 = 'KEY_DOWN'
+0x115 = 'KEY_ENTER'
+0x116 = 'KEY_BACK'
+0x114 = 'KEY_VOLUMEDOWN'
+0x10d = 'KEY_VOLUMEUP'
+0x110 = 'KEY_FN' #123
+0x112 = 'KEY_MUTE'
+0x14e = 'KEY_EXIT'
+0x15a = 'KEY_MENU'
+0x15b = 'KEY_OPTION'
+0x103 = 'KEY_INFO'
+0x144 = 'KEY_PLAYPAUSE'
+0x145 = 'KEY_PREVIOUS'
+0x11c = 'KEY_NEXT'
+0x146 = 'KEY_STOP'
+0x123 = 'KEY_FN_F1' #V.F.
+0x155 = 'KEY_FN_F2' #FAV
+0x10c = 'KEY_FN_F3' #REC
+0x151 = 'KEY_FN_F4' #SUB-T
+0x156 = 'KEY_FN_F5' #ZOOM
+0x154 = 'KEY_FN_F6' #AUDIO
+
